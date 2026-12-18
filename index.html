@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quickeee | Everyday essentials</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="#" onclick="showScreen('listing'); return false;">Quickeee<span>.</span></a>
+    <nav>
+      <button class="nav-link active" id="shopNav" onclick="showScreen('listing')">Shop</button>
+      <button class="bag-link" onclick="showScreen('bag')">Bag <span id="bagCount">0</span></button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="listingScreen" class="screen">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">THE QUICKEEE STORE</p>
+          <h1>Good things.<br><span>Quick choices.</span></h1>
+          <p class="hero-copy">Everyday favourites, picked for you.</p>
+        </div>
+        <div class="hero-note">Simple finds<br>for daily life <b>↗</b></div>
+      </div>
+      <div class="section-heading">
+        <div><p class="eyebrow">OUR COLLECTION</p><h2>Shop products</h2></div>
+        <div class="filters">
+          <select id="categoryFilter" aria-label="Filter category" onchange="renderProducts()">
+            <option value="All">All categories</option>
+            <option value="Fashion">Fashion</option>
+            <option value="Home">Home</option>
+            <option value="Tech">Tech</option>
+            <option value="Beauty">Beauty</option>
+          </select>
+          <select id="sortBy" aria-label="Sort products" onchange="renderProducts()">
+            <option value="default">Sort: Featured</option>
+            <option value="low">Price: Low to high</option>
+            <option value="high">Price: High to low</option>
+            <option value="discount">Biggest discount</option>
+          </select>
+        </div>
+      </div>
+      <div id="productGrid" class="product-grid"></div>
+    </section>
+
+    <section id="bagScreen" class="screen hidden">
+      <div class="page-title"><p class="eyebrow">YOUR SELECTION</p><h1>Shopping bag</h1></div>
+      <div id="bagContent"></div>
+    </section>
+
+    <section id="couponScreen" class="screen hidden">
+      <div class="page-title"><p class="eyebrow">A LITTLE SOMETHING EXTRA</p><h1>Offers & coupons</h1></div>
+      <div class="coupon-layout">
+        <div class="panel">
+          <h3>Have a coupon code?</h3>
+          <div class="code-entry">
+            <input id="couponInput" type="text" placeholder="Enter coupon code" aria-label="Coupon code">
+            <button class="button dark" onclick="applyManualCoupon()">Apply</button>
+          </div>
+          <p id="couponMessage" class="message"></p>
+          <h3 class="subheading">Available offers</h3>
+          <div id="availableCoupons"></div>
+        </div>
+        <div class="panel muted-panel">
+          <h3>Unavailable offers</h3>
+          <div id="unavailableCoupons"></div>
+          <button class="button outline full" onclick="showScreen('bag')">Back to bag</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="checkoutScreen" class="screen hidden">
+      <div class="page-title"><p class="eyebrow">ALMOST THERE</p><h1>Checkout</h1></div>
+      <div class="checkout-layout">
+        <div class="checkout-main">
+          <div class="panel">
+            <div class="panel-heading">
+              <h3>Delivery address</h3>
+              <button class="text-button" onclick="toggleAddressForm()">Change / Add</button>
+            </div>
+            <div id="savedAddress" class="saved-address"></div>
+            <div id="addressForm" class="address-form hidden">
+              <input id="addressName" placeholder="Full name" aria-label="Full name">
+              <input id="addressPhone" placeholder="10-digit phone number" maxlength="10" aria-label="Phone number">
+              <textarea id="addressLine" placeholder="House / street / area" aria-label="Address"></textarea>
+              <input id="addressCity" placeholder="City and PIN code" aria-label="City and PIN code">
+              <button class="button dark" onclick="saveAddress()">Save address</button>
+              <p id="addressMessage" class="message"></p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Payment method</h3>
+            <div class="payment-tabs">
+              <button class="payment-tab selected" data-method="upi" onclick="selectPayment('upi')">UPI</button>
+              <button class="payment-tab" data-method="card" onclick="selectPayment('card')">Card</button>
+              <button class="payment-tab" data-method="netbanking" onclick="selectPayment('netbanking')">Net banking</button>
+              <button class="payment-tab" data-method="cod" onclick="selectPayment('cod')">Cash on delivery</button>
+            </div>
+
+            <div id="upiFields" class="payment-fields">
+              <div class="app-picks">
+                <button class="app-pick selected" onclick="selectUpiApp('Google Pay', this)">Google Pay</button>
+                <button class="app-pick" onclick="selectUpiApp('PhonePe', this)">PhonePe</button>
+                <button class="app-pick" onclick="selectUpiApp('Paytm', this)">Paytm</button>
+              </div>
+              <label for="upiId">UPI ID</label>
+              <input id="upiId" placeholder="name@bank" oninput="validatePayment()">
+            </div>
+
+            <div id="cardFields" class="payment-fields hidden">
+              <label for="cardNumber">Card number</label>
+              <input id="cardNumber" inputmode="numeric" maxlength="19" placeholder="1234 5678 9012 3456" oninput="formatCard(); validatePayment()">
+              <p id="cardType" class="small-note">Card type: —</p>
+              <div class="two-fields">
+                <div>
+                  <label for="cardExpiry">Expiry (MM/YY)</label>
+                  <input id="cardExpiry" maxlength="5" placeholder="MM/YY" oninput="formatExpiry(); validatePayment()">
+                </div>
+                <div>
+                  <label for="cardCvv">CVV</label>
+                  <input id="cardCvv" maxlength="4" inputmode="numeric" placeholder="123" oninput="validatePayment()">
+                </div>
+              </div>
+              <label for="cardName">Name on card</label>
+              <input id="cardName" placeholder="Name on card" oninput="validatePayment()">
+              <p class="small-note">Demo only. Do not enter real card details.</p>
+            </div>
+
+            <div id="netbankingFields" class="payment-fields hidden">
+              <label for="bankSelect">Select bank</label>
+              <select id="bankSelect" onchange="validatePayment()">
+                <option value="">Choose your bank</option>
+                <option>State Bank of India</option>
+                <option>HDFC Bank</option>
+                <option>ICICI Bank</option>
+                <option>Axis Bank</option>
+                <option>Kotak Mahindra Bank</option>
+                <option>Punjab National Bank</option>
+                <option>Bank of Baroda</option>
+                <option>Canara Bank</option>
+              </select>
+            </div>
+
+            <div id="codFields" class="payment-fields hidden">
+              <p id="codMessage" class="message">Cash on delivery is available for orders under ₹5,000.</p>
+            </div>
+            <p id="paymentMessage" class="message"></p>
+          </div>
+        </div>
+
+        <aside class="panel order-panel">
+          <h3>Order summary</h3>
+          <div id="checkoutSummary"></div>
+          <button id="payButton" class="button dark full" onclick="placeOrder()" disabled>Pay ₹0</button>
+          <p class="small-note center">Secure demo checkout · No real payment</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="successScreen" class="screen hidden">
+      <div class="success-card">
+        <div class="success-icon">✓</div>
+        <p class="eyebrow">PAYMENT COMPLETE</p>
+        <h1>Order placed!</h1>
+        <p class="success-copy">Thanks for shopping with Quickeee. Your order is confirmed.</p>
+        <div id="successDetails" class="success-details"></div>
+        <button class="button dark" onclick="continueShopping()">Continue shopping</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>Made with ❤️ by Your Name</footer>
+  <script src="script.js"></script>
+</body>
+</html>
